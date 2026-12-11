@@ -60,6 +60,7 @@ jobs:
           egress-policy: block
           allowed-endpoints: >
             github.com:443 api.github.com:443 objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
             results-receiver.actions.githubusercontent.com:443 *.blob.core.windows.net:443
             pypi.org:443 files.pythonhosted.org:443
             registry.npmjs.org:443 nodejs.org:443 raw.githubusercontent.com:443
@@ -69,12 +70,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # Os testes das travas rodam o gitleaks de verdade num repositório de teste.
       - uses: ./.github/actions/preparar
         with:
           node: "true"
+          gitleaks: "true"
 
       - name: Testes do que o PR mudou (coverage >= 90%)
-        run: .venv/bin/python -m tools.check --so testes --base "origin/${GITHUB_BASE_REF}"
+        run: PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m tools.check --so testes --base "origin/${GITHUB_BASE_REF}"
 
   travas:
     name: travas

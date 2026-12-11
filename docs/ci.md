@@ -11,7 +11,7 @@ Confere no GitHub, sem nunca chamar a AWS, que o código, os testes, as dependê
 1. Alguém abre ou atualiza um PR. O `.github/workflows/pr.yml` dispara com `permissions: {}` e cada job pede só o que precisa (`contents: read`). Um PR novo cancela a rodada anterior do mesmo PR.
 2. Seis jobs rodam em paralelo, cada um num servidor limpo, e os seis são os checks obrigatórios do ruleset da `main`:
    - `lint`: `tools.check --so lint` (ruff e pyright), mais actionlint e zizmor no modo pedante.
-   - `testes`: `tools.check --so testes --base`, só os módulos de produto que o PR mudou (tudo, se mudou `tools`, `diagnostico`, a raiz ou dependência).
+   - `testes`: `tools.check --so testes --base`, só os módulos de produto que o PR mudou (tudo, se mudou `tools`, `diagnostico`, a raiz ou dependência). Instala o gitleaks, porque os testes das travas o rodam de verdade.
    - `travas`: `tools.check --so travas --base`, as três [travas](../tools/docs/travas.md) comparando com a base.
    - `segredos`: gitleaks nos commits do PR (`base..HEAD`).
    - `codeql`: Python, JavaScript/TypeScript e Actions, com `security-extended`. O CodeQL pula pasta que começa com ponto, então lê `.claude/hooks` só porque ela está em `paths`; JS novo em outra pasta que começa com ponto precisa entrar nessa lista (em `pr.yml` e `main.yml`).
