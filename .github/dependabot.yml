@@ -1,0 +1,23 @@
+# Abre PR para atualizar o que está fixado (SHA das Actions, hashes do Python, lockfile do Node). Cada PR passa
+# pelo pr.yml como qualquer outro; o merge é do dono. Uma vez por semana, para não virar ruído, e só versão com
+# 7 dias de publicada: um pacote comprometido costuma ser descoberto e retirado antes disso.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/preparar"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    directory: /tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

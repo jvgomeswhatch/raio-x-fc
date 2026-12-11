@@ -1,0 +1,8 @@
+{
+  "name": "raio-x-fc-ferramentas",
+  "private": true,
+  "description": "Ferramentas de desenvolvimento em Node (o pyright). O package-lock.json fixa o hash de cada pacote; o CI instala com npm ci --ignore-scripts.",
+  "devDependencies": {
+    "pyright": "1.1.414"
+  }
+}

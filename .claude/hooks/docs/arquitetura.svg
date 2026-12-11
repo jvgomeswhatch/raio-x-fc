@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" role="img">
+  <title>Os hooks do Claude Code</title>
+  <style>.fundo{fill:#fff}.caixa{fill:#eef3fb;stroke:#2b4a7a;stroke-width:1.5}.txt{fill:#111;font:14px sans-serif}.seta{stroke:#2b4a7a;stroke-width:2}@media (prefers-color-scheme: dark){.fundo{fill:#14181f}.caixa{fill:#232b3a;stroke:#8fb0e6}.txt{fill:#eee}.seta{stroke:#8fb0e6}}</style>
+  <rect class="fundo" width="560" height="150"/>
+  <rect class="caixa" x="20" y="55" width="150" height="40" rx="6"/><text class="txt" x="34" y="80">Claude Code</text>
+  <line class="seta" x1="170" y1="75" x2="230" y2="40"/><line class="seta" x1="170" y1="75" x2="230" y2="110"/>
+  <rect class="caixa" x="230" y="20" width="310" height="40" rx="6"/><text class="txt" x="244" y="45">proteger-trabalho (antes)</text>
+  <rect class="caixa" x="230" y="90" width="310" height="40" rx="6"/><text class="txt" x="244" y="115">revisao-obrigatoria (fotos e fim)</text>
+</svg>

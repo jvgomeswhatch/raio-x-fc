@@ -1,0 +1,49 @@
+# A nota de segurança da OpenSSF para o repositório (Actions fixadas, permissões, revisão, CI, dependências…),
+# na aba Security e em scorecard.dev. Num arquivo só dele: para publicar, a OpenSSF confere o workflow inteiro.
+name: scorecard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scorecard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scorecard:
+    name: scorecard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # grava o resultado na aba Security (code scanning)
+      id-token: write # assina o resultado publicado em scorecard.dev (sigstore)
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 uploads.github.com:443 api.osv.dev:443
+            api.securityscorecards.dev:443 api.scorecard.dev:443 fulcio.sigstore.dev:443 rekor.sigstore.dev:443
+            tuf-repo-cdn.sigstore.dev:443 oss-fuzz-build-logs.storage.googleapis.com:443
+            www.bestpractices.dev:443 api.deps.dev:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.sarif
+          results_format: sarif
+          publish_results: true
+
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: scorecard.sarif

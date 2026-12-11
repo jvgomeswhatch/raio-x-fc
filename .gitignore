@@ -1,0 +1,27 @@
+# Ambiente e dependências
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# Gerados por testes e ferramentas
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+test-results/
+playwright-report/
+cdk.out/
+
+# Segredos: nunca no git (os exemplos sem valor terminam em .example)
+.env
+.env.*
+!.env.example
+
+# Balanços em PDF ficam só no S3, nunca no repositório
+*.pdf
+
+# Configuração pessoal do Claude Code (permissões e caminhos de quem está trabalhando)
+.claude/settings.local.json

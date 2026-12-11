@@ -1,0 +1,7 @@
+# Configuração do zizmor (segurança dos workflows), lida sozinha de .github/zizmor.yml.
+rules:
+  # Pede '$/...' no lugar de './...' para a action local. Aqui não muda nada: num PR o workflow e a action vêm do
+  # mesmo commit, e PR de fork roda sem segredo e só com leitura. E o actionlint 1.7.12 ainda recusa '$/'.
+  # Volta quando o actionlint aceitar a sintaxe.
+  self-repository:
+    disable: true

@@ -1,0 +1,41 @@
+[project]
+name = "raio-x-fc"
+version = "0.0.0"
+description = "Diagnóstico financeiro dos 10 maiores clubes do Brasil, a partir dos balanços publicados."
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["cdk.out"]
+
+[tool.ruff.lint]
+# E/W/F: erros; I: imports; B: bugs comuns; S: segurança (bandit); UP: Python moderno; SIM: simplificação; RUF: ruff.
+select = ["E", "W", "F", "I", "B", "S", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Em teste, assert é a ferramenta: o S101 só faz sentido no código que vai para produção.
+"**/tests/**" = ["S101"]
+# S603 aponta toda chamada de subprocess, mesmo com lista fixa e sem shell. As travas e o check só rodam programas
+# do próprio projeto (git, node, ruff, pytest, pyright, gitleaks) com argumentos escritos no código.
+"tools/**" = ["S603"]
+
+[tool.pytest.ini_options]
+addopts = "-q -p no:cacheprovider"
+markers = ["seg(id): o teste garante o controle de segurança <id> de docs/seguranca.md"]
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.pyright]
+include = ["tools"]
+exclude = ["**/node_modules", "**/__pycache__", ".venv", "cdk.out"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

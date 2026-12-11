@@ -1,0 +1,15 @@
+# gitleaks da pasta de trabalho (python -m tools.check, sem --staged). Só avisa: o que decide o que entra no
+# repositório é o tools/gitleaks.toml, sem exceção nenhuma, no pre-commit e no histórico.
+# Aqui ficam de fora só as pastas geradas da raiz, que o .gitignore já tira do git (ambiente, dependências, cache).
+title = "gitleaks do Raio-X FC (pasta de trabalho)"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Pastas geradas, fora do git"
+paths = [
+  '''^(\.[\\/])?(\.venv|node_modules|\.git|coverage|htmlcov|test-results|playwright-report|\.pytest_cache|\.ruff_cache)[\\/]''',
+  '''^(\.[\\/])?interface[\\/]node_modules[\\/]''',
+  '''^(\.[\\/])?infra[\\/]cdk\.out[\\/]''',
+]

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Barra o commit se o que vai nele não passa em tudo o que o projeto confere: ruff, pyright, testes com
+# coverage >= 90%, testes dos hooks, as travas de documentação, segurança e carga, e o gitleaks no que está staged.
+set -e
+
+# A saída do check tem acentos e símbolos; no Windows, sem isto, ela quebra quando não vai para um terminal.
+export PYTHONIOENCODING=utf-8
+
+PYTHON=".venv/Scripts/python.exe"
+[ -x "$PYTHON" ] || PYTHON=".venv/bin/python"
+if [ ! -x "$PYTHON" ]; then
+  echo "Crie o ambiente antes de commitar: python -m venv .venv e pip install -r tools/requirements-dev.txt" >&2
+  exit 1
+fi
+
+"$PYTHON" -m tools.check --staged

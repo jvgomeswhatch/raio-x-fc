@@ -1,0 +1,194 @@
+# O portão do merge: roda em todo PR, cada job em paralelo e só no que o PR mudou. Os seis jobs são os checks
+# obrigatórios do ruleset da main. O que é caro e não depende do PR (histórico inteiro, varredura completa) roda
+# em main.yml. Nunca chama a AWS. Cada job só fala com os endereços da lista (harden-runner, egress bloqueado).
+name: pr
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443 results-receiver.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443 pypi.org:443 files.pythonhosted.org:443
+            registry.npmjs.org:443 nodejs.org:443 raw.githubusercontent.com:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/preparar
+        with:
+          node: "true"
+          actionlint: "true"
+
+      - name: ruff, formato e pyright
+        run: PATH="$PWD/tools/node_modules/.bin:$PATH" .venv/bin/python -m tools.check --so lint
+
+      - name: actionlint (os workflows)
+        run: .venv/bin/actionlint
+
+      - name: zizmor (segurança dos workflows)
+        # O modo pedante, o mais rigoroso. A única regra desligada está em .github/zizmor.yml, com o motivo.
+        run: .venv/bin/zizmor --offline --persona=pedantic .github
+
+  testes:
+    name: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 objects.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443 *.blob.core.windows.net:443
+            pypi.org:443 files.pythonhosted.org:443
+            registry.npmjs.org:443 nodejs.org:443 raw.githubusercontent.com:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/preparar
+        with:
+          node: "true"
+
+      - name: Testes do que o PR mudou (coverage >= 90%)
+        run: .venv/bin/python -m tools.check --so testes --base "origin/${GITHUB_BASE_REF}"
+
+  travas:
+    name: travas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 objects.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443 *.blob.core.windows.net:443
+            pypi.org:443 files.pythonhosted.org:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/preparar
+
+      - name: Documentação, segurança e carga, comparadas com a base
+        run: .venv/bin/python -m tools.check --so travas --base "origin/${GITHUB_BASE_REF}"
+
+  segredos:
+    name: segredos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443 results-receiver.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443 pypi.org:443 files.pythonhosted.org:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/preparar
+        with:
+          gitleaks: "true"
+
+      - name: gitleaks nos commits do PR
+        run: PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m tools.check --so segredos --base "origin/${GITHUB_BASE_REF}"
+
+  codeql:
+    name: codeql
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # grava os achados na aba Security; o ruleset da main barra o merge com achado
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 uploads.github.com:443 objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443 results-receiver.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # O CodeQL do próprio GitHub, fixado por SHA como toda Action: sem pacote de fora para instalar.
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: python, javascript-typescript, actions
+          build-mode: none
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+
+  dependencias:
+    name: dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 objects.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443 *.blob.core.windows.net:443
+            pypi.org:443 files.pythonhosted.org:443 registry.npmjs.org:443 nodejs.org:443
+            raw.githubusercontent.com:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dependência nova vulnerável ou com licença fora da lista
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          # Só licenças permissivas (o filelock usa a Unlicense). Outra licença é decisão do dono.
+          allow-licenses: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PSF-2.0, Python-2.0, MPL-2.0, Unlicense, 0BSD
+
+      - uses: ./.github/actions/preparar
+        with:
+          node: "true"
+
+      - name: pip-audit e npm audit
+        run: |
+          .venv/bin/pip-audit --require-hashes --requirement tools/requirements-dev.txt --strict
+          npm audit --prefix tools --audit-level=low

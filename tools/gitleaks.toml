@@ -1,0 +1,7 @@
+# gitleaks do commit (pre-commit) e de todo o histórico (CI). Decide o que entra no repositório, que é público.
+# REGRA: este arquivo nunca tem exceção (allowlist). Pasta gerada só chega ao commit se alguém a forçou
+# (git add -f), e esse é justamente o caso a barrar. O teste test_gitleaks_barrar.py confere que não há exceção.
+title = "gitleaks do Raio-X FC (commit e histórico)"
+
+[extend]
+useDefault = true
