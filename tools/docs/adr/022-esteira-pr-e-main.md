@@ -22,7 +22,7 @@ A opção 3:
 - **`tools/ci/baixar.py` ([peça](../baixar.md)).** O único jeito de o CI baixar gitleaks e actionlint: lista fechada, https, limite de tamanho e tempo, sha256 conferido antes de gravar. A trava reprova download em qualquer `run` (CI-02).
 - **PyYAML 6.0.4 como dependência nova.** A trava de segurança passou a ler os YAML de `.github/` com `safe_load`, em vez de caçar texto. Poucas dependências, bem mantida, versão exata e hash.
 - **Dependabot** (Actions, pip e npm, toda semana) com `cooldown` de 7 dias: versão recém-publicada, a mais arriscada, não entra na hora.
-- **CodeQL no lugar do Semgrep** (`github/codeql-action` v4.39.6, fixado por SHA, `security-extended`; Python, JavaScript/TypeScript e Actions). Motivo: o Semgrep travava dois pacotes com CVE e baixava regras sem versão; o CodeQL é mantido pelo GitHub, não puxa regras de um site de fora e sobe os achados para a aba Security.
+- **CodeQL no lugar do Semgrep** (`github/codeql-action` v4.39.6, fixado por SHA, `security-extended`; Python, JavaScript/TypeScript e Actions). Motivo: o Semgrep travava dois pacotes com CVE e baixava regras sem versão; o CodeQL é mantido pelo GitHub, não puxa regras de um site de fora e sobe os achados para a aba Security. Consequência: ele pula pasta que começa com ponto, então `paths` lista `.claude/hooks`; JS novo em outra pasta com ponto precisa entrar nessa lista.
 - Também entram: zizmor 1.33.1 (modo pedante) e actionlint 1.7.12 sobre os workflows, dependency-review v5.0.1 e Scorecard v2.6.0. Todo workflow começa com `permissions: {}`.
 
 ## Consequências

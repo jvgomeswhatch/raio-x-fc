@@ -14,7 +14,7 @@ Confere no GitHub, sem nunca chamar a AWS, que o código, os testes, as dependê
    - `testes`: `tools.check --so testes --base`, só os módulos de produto que o PR mudou (tudo, se mudou `tools`, `diagnostico`, a raiz ou dependência).
    - `travas`: `tools.check --so travas --base`, as três [travas](../tools/docs/travas.md) comparando com a base.
    - `segredos`: gitleaks nos commits do PR (`base..HEAD`).
-   - `codeql`: Python, JavaScript/TypeScript e Actions, com `security-extended`.
+   - `codeql`: Python, JavaScript/TypeScript e Actions, com `security-extended`. O CodeQL pula pasta que começa com ponto, então lê `.claude/hooks` só porque ela está em `paths`; JS novo em outra pasta que começa com ponto precisa entrar nessa lista (em `pr.yml` e `main.yml`).
    - `dependencias`: dependency-review (licenças permitidas, severidade `low`), pip-audit e npm audit.
 3. Todo job começa pelo harden-runner em `egress-policy: block`, que só deixa o servidor falar com a lista de endereços do job (CI-04). Depois vem o `checkout` sem guardar credencial e a action composta `preparar` (`.github/actions/preparar/action.yml`): Python 3.12, `pip install --require-hashes`, Node 24 com `npm ci --ignore-scripts` e, quando preciso, gitleaks e actionlint pelo [baixar](../tools/docs/baixar.md).
 4. Com o PR aprovado e os seis checks verdes, o dono faz o merge (nunca o Claude).

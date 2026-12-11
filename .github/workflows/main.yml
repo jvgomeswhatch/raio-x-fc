@@ -76,6 +76,11 @@ jobs:
           languages: python, javascript-typescript, actions
           build-mode: none
           queries: security-extended
+          # O CodeQL pula pasta que começa com ponto, e todo o JavaScript de hoje são os hooks.
+          config: |
+            paths:
+              - .
+              - .claude/hooks
 
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
 
