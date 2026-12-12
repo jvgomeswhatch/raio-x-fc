@@ -1,5 +1,5 @@
 {
-  "sobre": "O que é crítico no Raio-X FC: só o que encosta no mundo de fora ou na conta da AWS (API, interface, PDF de fora, infra e IAM, CI, segredos, dependências, custo) e os poucos arquivos que desligam proteção (settings do Claude, .gitignore, config e hooks do git, inclusive o pre-commit em tools/githooks/). As travas (o resto de tools/), os hooks e os documentos não estão aqui: teste, sabotagem e o revisor cobrem (ADR-020). Se o Claude mexer em algo desta lista, é obrigado a fazer a revisão de segurança (agente seguranca ou skill security-audit) antes de terminar a resposta. 'arquivos': palavras procuradas no caminho do arquivo (uma palavra sozinha só conta inteira, então 'token' pega tokens.py mas não tokenizer; um item com / ou . conta como trecho). 'ignorar': pastas que não contam. 'sempre': o que conta mesmo dentro de uma pasta ignorada. 'comandos': comandos de terminal críticos. 'ferramentas': ações críticas feitas direto por ferramentas MCP. O que mudou de fato também é conferido pelo hash de cada arquivo crítico (foto-criticos.mjs), por qualquer caminho.",
+  "sobre": "O que é crítico no Raio-X FC: só o que encosta no mundo de fora ou na conta da AWS (API, interface, PDF de fora, infra e IAM, CI, segredos, dependências, custo) e os poucos arquivos que desligam proteção (settings do Claude, .gitignore, .gitattributes, config e hooks do git, inclusive o pre-commit em tools/githooks/). As travas (o resto de tools/), os hooks e os documentos não estão aqui: teste, sabotagem e o revisor cobrem (ADR-020). Se o Claude mexer em algo desta lista, é obrigado a fazer a revisão de segurança (agente seguranca ou skill security-audit) antes de terminar a resposta. 'arquivos': palavras procuradas no caminho do arquivo (uma palavra sozinha só conta inteira, então 'token' pega tokens.py mas não tokenizer; um item com / ou . conta como trecho). 'ignorar': pastas que não contam. 'sempre': o que conta mesmo dentro de uma pasta ignorada. 'comandos': comandos de terminal críticos. 'ferramentas': ações críticas feitas direto por ferramentas MCP. O que mudou de fato também é conferido pelo hash de cada arquivo crítico (foto-criticos.mjs), por qualquer caminho.",
   "arquivos": {
     "Servidor MCP público": [
       "mcp/"
@@ -51,6 +51,7 @@
     ".claude/settings.json",
     ".claude/settings.local.json",
     ".gitignore",
+    ".gitattributes",
     ".git/config",
     ".git/hooks/",
     "tools/githooks/"

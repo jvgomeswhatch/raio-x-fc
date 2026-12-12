@@ -24,6 +24,21 @@ def git(raiz: Path, *args: str) -> None:
     )
 
 
+def registrar(repo: Path, mensagem: str) -> None:
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", mensagem)
+
+
+def repo_com_gitleaks(pasta: Path) -> Path:
+    """Um repositório com a configuração de commit do gitleaks do projeto e um primeiro commit limpo."""
+    git(pasta, "init", "-q")
+    (pasta / "tools").mkdir()
+    shutil.copy(Path(__file__).resolve().parents[2] / "tools" / "gitleaks.toml", pasta / "tools" / "gitleaks.toml")
+    escrever(pasta, "README.md", "# x\n")
+    registrar(pasta, "base")
+    return pasta
+
+
 # Chaves no formato da AWS, montadas em tempo de execução: escritas inteiras (ou com "a" + "b", que o Python junta
 # ao compilar), elas apareceriam no arquivo ou no __pycache__ e o próprio gitleaks do projeto acusaria.
 CHAVE_FALSA = "".join(("AKIA", "Z7Q3LXW2N4R6T6YB"))

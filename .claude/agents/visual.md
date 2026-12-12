@@ -20,7 +20,7 @@ Abra cada página mudada com o Playwright do módulo `interface/`, servindo a pa
 
 Confira, em cada página:
 
-1. **As regras de `.claude/rules/design.md`:** fonte de todo número a um clique ou toque; aviso legal visível em toda tela; semáforo com texto; dado ausente mostrado como ausente; linguagem neutra; nenhum escudo, logo ou foto; projeção com os limites visíveis; correção por link de e-mail.
+1. **As regras de `.claude/rules/design.md`:** fonte de todo número a um clique ou toque; aviso legal visível em toda tela; semáforo com texto; dado ausente mostrado como ausente; linguagem neutra; toda imagem com `alt` e entrando pela verificação de imagens da F7; projeção com os limites visíveis; correção por link de e-mail.
 2. **Acessibilidade:** axe sem violação; navegação completa por teclado (Tab passa por tudo que é clicável, na ordem, com foco visível); contraste; área de toque de 44 a 48 px; `label` e `alt`.
 3. **Segurança na tela (UI-01):** carregue um JSON de teste com `<script>alert(1)</script>` e `<img src=x onerror=alert(1)>` num campo de texto: tem que aparecer como texto, sem executar. Parâmetro de URL fora da lista não quebra a página nem aparece cru.
 4. **Estados:** carregando, JSON que não carregou, clube sem balanço publicado, simulador no mínimo e no máximo de cada controle.

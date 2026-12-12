@@ -62,6 +62,7 @@ A ordem é esta, sem datas: uma fase só começa quando a anterior fecha. O deta
 
 - [ ] Exportadora: um JSON por clube e ano em `publico/`
 - [ ] As 4 páginas, com o simulador em JavaScript passando nos mesmos casos
+- [ ] Verificação de imagens: refaz o arquivo só com os pixels (nada em metadado nem depois do fim); só depois dela uma imagem entra no repositório (ADR-023)
 - [ ] S3 privado + CloudFront com OAC e cabeçalhos de segurança
 - [ ] Perguntas de teste e revisão humana
 - [ ] Controles da fase testados

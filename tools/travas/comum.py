@@ -44,13 +44,23 @@ def relativo(raiz: Path, caminho: Path) -> str:
     return caminho.relative_to(raiz).as_posix()
 
 
-def git(raiz: Path, *args: str, entrada: str | None = None, codigos_ok: tuple[int, ...] = (0,)) -> str:
-    """A saída do git. ``codigos_ok``: os códigos de saída que não são erro (o check-ignore sai com 1 quando nada casa)."""
+def git(
+    raiz: Path,
+    *args: str,
+    entrada: str | None = None,
+    codigos_ok: tuple[int, ...] = (0,),
+    ambiente: dict[str, str] | None = None,
+) -> str:
+    """A saída do git. ``codigos_ok``: os códigos de saída que não são erro (o check-ignore sai com 1 quando nada casa).
+    ``ambiente``: variáveis a mais para o git, somadas às do processo."""
     executavel = shutil.which("git")
     if executavel is None:
         raise RuntimeError("git não encontrado no PATH")
     comando = [executavel, "-C", str(raiz), *args]
-    resultado = subprocess.run(comando, input=entrada, capture_output=True, text=True, encoding="utf-8", check=False, timeout=60)
+    env = {**os.environ, **ambiente} if ambiente else None
+    resultado = subprocess.run(
+        comando, input=entrada, capture_output=True, text=True, encoding="utf-8", check=False, timeout=60, env=env
+    )
     if resultado.returncode not in codigos_ok:
         raise subprocess.CalledProcessError(resultado.returncode, comando, resultado.stdout, resultado.stderr)
     return resultado.stdout

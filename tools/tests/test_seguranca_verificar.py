@@ -231,8 +231,6 @@ def test_main_com_base_sem_a_matriz(projeto: Path) -> None:
 )
 def test_arn_com_numero_da_conta(projeto: Path, texto: str, passa: bool) -> None:
     escrever(projeto, "infra/app.py", f"{texto}\n")
-    # Binário (tem byte nulo) não é lido, mesmo com o padrão dentro.
-    (projeto / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\0" + ("arn:aws:iam::" + "123456789012" + ":role/x").encode())
     assert (seguranca.verificar(projeto) == []) is passa
 
 
@@ -314,21 +312,44 @@ def test_gitignore_mudado_sem_liberar_nada_passa(projeto: Path) -> None:
 
 
 @pytest.mark.seg("SEC-01")
-def test_binario_fora_da_lista_reprova(projeto: Path) -> None:
-    # Byte nulo no começo: o git o trata como binário e o gitleaks não lê; a chave passaria escondida.
+def test_binario_reprova(projeto: Path) -> None:
+    # Byte nulo no começo: o git o trata como binário e o gitleaks não lê. Uma imagem de verdade pode levar texto
+    # nos metadados ou depois do fim; até a verificação de imagens da F7, nenhum binário entra (ADR-023).
     (projeto / "mcp").mkdir()
     (projeto / "mcp" / "dados.py").write_bytes(b"\0\0bin\nCHAVE = 'x'\n")
-    (projeto / "logo.PNG").write_bytes(b"\x89PNG\r\n\x1a\n\0")
-    assert seguranca.verificar(projeto) == [
-        "mcp/dados.py: binário de um tipo que não é permitido. O gitleaks não lê binário, e um segredo passaria "
-        "escondido (SEC-01). Permitidos: .gif, .ico, .jpeg, .jpg, .png, .webp, .woff, .woff2"
-    ]
+    (projeto / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\0CHAVE = 'x'\n")
+    aviso = (
+        "binário. O gitleaks não lê binário, e um segredo passaria escondido (SEC-01). "
+        "Imagem entra só pela verificação de imagens da F7 (ADR-023)"
+    )
+    assert seguranca.verificar(projeto) == [f"logo.png: {aviso}", f"mcp/dados.py: {aviso}"]
 
 
 def test_binario_ignorado_pelo_gitignore_nao_conta(projeto: Path) -> None:
     git(projeto, "init", "-q")
     (projeto / ".coverage").write_bytes(b"SQLite format 3\0")
     escrever(projeto, ".gitignore", ".coverage\n")
+    assert seguranca.verificar(projeto) == []
+
+
+@pytest.mark.seg("SEC-01")
+@pytest.mark.parametrize("marca", ["binary", "-diff", "diff=tradutor"])
+def test_texto_marcado_para_o_git_nao_mostrar_o_diff_reprova(projeto: Path, marca: str) -> None:
+    # O gitleaks lê o commit pelo diff: com a marca, a chave em segredo.txt passaria sem ser vista.
+    git(projeto, "init", "-q")
+    escrever(projeto, "segredo.txt", "CHAVE = 'x'\n")
+    escrever(projeto, ".gitattributes", f"* text=auto eol=lf\nsegredo.txt {marca}\n")
+    valor = {"binary": "unset", "-diff": "unset", "diff=tradutor": "tradutor"}[marca]
+    assert seguranca.verificar(projeto) == [
+        f"segredo.txt: o git não mostra o diff dele (diff: {valor}), então o gitleaks não o lê e um segredo passaria "
+        "escondido (SEC-01). Tire a marca do .gitattributes"
+    ]
+
+
+def test_marca_de_texto_no_gitattributes_nao_reprova(projeto: Path) -> None:
+    git(projeto, "init", "-q")
+    escrever(projeto, "a.txt", "x\n")
+    escrever(projeto, ".gitattributes", "* text=auto eol=lf\na.txt diff\n*.cmd text eol=crlf\n")
     assert seguranca.verificar(projeto) == []
 
 

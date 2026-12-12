@@ -31,6 +31,7 @@ A opção 3:
 - Subir versão de gitleaks ou actionlint é decisão: muda a URL e o hash em `baixar.py`, num PR que o dono vê.
 - Trocar uma Action ou imagem exige o SHA ou o digest; a trava reprova o resto.
 - Mais uma dependência de desenvolvimento (PyYAML) para a trava ler YAML de verdade.
+- **O `gitleaks git` e o `gitleaks dir` pulam arquivo pelo nome** (`.svg`, `.pdf`, `.png`, lockfiles: a lista padrão dele, sem como desligar). Por isso cada modo de segredos tem um passo a mais, o [gitleaks_diff](../gitleaks-diff.md), que manda o diff inteiro, em bytes e sem filtro, ao `gitleaks stdin`, que não sabe o nome do arquivo e lê o texto de todos. A trava de segurança também reprova arquivo que o git esconde do diff por atributo, e todo binário versionável (SEC-01).
 
 ## Limites aceitos
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img">
+  <title>O sistema hoje: ferramentas que existem e modulos que ainda nao tem codigo</title>
+  <style>.fundo{fill:#fff}.caixa{fill:#eef3fb;stroke:#2b4a7a;stroke-width:1.5}.futuro{fill:#f2f2f2;stroke:#777;stroke-width:1.5;stroke-dasharray:5 4}.txt{fill:#111;font:14px sans-serif}.seta{stroke:#2b4a7a;stroke-width:2}@media (prefers-color-scheme: dark){.fundo{fill:#14181f}.caixa{fill:#232b3a;stroke:#8fb0e6}.futuro{fill:#1c2028;stroke:#8a8f99}.txt{fill:#eee}.seta{stroke:#8fb0e6}}</style>
+  <rect class="fundo" width="640" height="400"/>
+  <text class="txt" x="20" y="22">Existe hoje (F0)</text>
+  <rect class="caixa" x="20" y="34" width="600" height="40" rx="6"/><text class="txt" x="34" y="59">Hooks do Claude Code (.claude/hooks)</text>
+  <line class="seta" x1="320" y1="74" x2="320" y2="92"/>
+  <rect class="caixa" x="20" y="92" width="600" height="40" rx="6"/><text class="txt" x="34" y="117">Pre-commit (tools/githooks) roda o tools.check e as travas</text>
+  <line class="seta" x1="320" y1="132" x2="320" y2="150"/>
+  <rect class="caixa" x="20" y="150" width="600" height="40" rx="6"/><text class="txt" x="34" y="175">Esteira no GitHub: pr.yml (6 jobs), main.yml, Scorecard, Dependabot</text>
+  <line class="seta" x1="320" y1="190" x2="320" y2="208"/>
+  <rect class="caixa" x="20" y="208" width="600" height="40" rx="6"/><text class="txt" x="34" y="233">Protecao da main: PR, 6 checks, CodeQL, sem force push</text>
+  <text class="txt" x="20" y="274">Ainda sem codigo (fase em que nasce)</text>
+  <rect class="futuro" x="20" y="286" width="190" height="40" rx="6"/><text class="txt" x="34" y="311">infra (F2)</text>
+  <rect class="futuro" x="225" y="286" width="190" height="40" rx="6"/><text class="txt" x="239" y="311">mcp (F2)</text>
+  <rect class="futuro" x="430" y="286" width="190" height="40" rx="6"/><text class="txt" x="444" y="311">extrator (F3)</text>
+  <rect class="futuro" x="20" y="340" width="190" height="40" rx="6"/><text class="txt" x="34" y="365">diagnostico (F4)</text>
+  <rect class="futuro" x="225" y="340" width="190" height="40" rx="6"/><text class="txt" x="239" y="365">interface (F7)</text>
+  <rect class="futuro" x="430" y="340" width="190" height="40" rx="6"/><text class="txt" x="444" y="365">observabilidade (S1-S4)</text>
+</svg>

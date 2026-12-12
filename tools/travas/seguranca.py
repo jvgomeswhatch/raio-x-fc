@@ -1,10 +1,10 @@
 """Trava da segurança: cada controle de docs/seguranca.md da fase atual tem teste (regra em .claude/rules/seguranca.md).
 
 Também reprova: ID repetido na matriz, teste que cita um ID que não existe (sinal de linha apagada), Action do GitHub
-que não está fixada por commit SHA, o número da conta AWS, qualquer exceção ao gitleaks e arquivo que o .gitignore
-tira e que está no git mesmo assim (o repositório é público). Com ``--base`` (CI), também: linha da matriz que
-sumiu, arquivo que o .gitignore da base tirava e que está no git ou passou por um commit desde ela, e commit com o
-comentário de exceção do gitleaks.
+que não está fixada por commit SHA, o número da conta AWS, qualquer exceção ao gitleaks, arquivo que o .gitignore
+tira e que está no git mesmo assim (o repositório é público) e arquivo que um atributo esconde do diff. Com
+``--base`` (CI), também: linha da matriz que sumiu, arquivo que o .gitignore da base tirava e que está no git ou
+passou por um commit desde ela, e commit com o comentário de exceção do gitleaks.
 
 Uso: ``python -m tools.travas.seguranca [--base REF]``.
 """
@@ -51,9 +51,6 @@ _PROIBIDO_NO_TEXTO = (
     (_CONTA, "número da conta AWS (SEC-02). Use o valor da conta em tempo de deploy."),
     (_EXCECAO_GITLEAKS, "comentário de exceção do gitleaks: o commit não tem exceção (SEC-01). Falso positivo: mude o texto"),
 )
-# Os binários que podem entrar no git. Qualquer outro arquivo com byte nulo é recusado: o git o trata como binário,
-# o gitleaks não lê o diff dele, e um segredo passaria escondido no histórico (SEC-01). Negar por padrão.
-BINARIOS_PERMITIDOS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2"})
 # Todo arquivo de texto é lido; binário (tem byte nulo no começo, como o git decide) não tem texto para ler.
 _AMOSTRA_BINARIO = 8192
 
@@ -197,8 +194,7 @@ def jobs_sem_egress_bloqueado(raiz: Path) -> list[str]:
 
 
 def textos_proibidos(raiz: Path) -> list[str]:
-    """O que não pode existir no projeto: número da conta, exceção ao gitleaks, binário fora da lista e .gitignore
-    fora da raiz."""
+    """O que não pode existir no projeto: número da conta, exceção ao gitleaks, binário e .gitignore fora da raiz."""
     erros = []
     # O que pode entrar no git (no índice, ou novo e não ignorado); sem git, tudo conta.
     versionaveis = None
@@ -214,11 +210,13 @@ def textos_proibidos(raiz: Path) -> list[str]:
             erros.append(f"{rel}: só vale o .gitignore da raiz; um numa pasta pode liberar o que a raiz tira (SEC-03)")
         conteudo = caminho.read_bytes()
         if b"\0" in conteudo[:_AMOSTRA_BINARIO]:
-            # Só o que pode entrar no git: um binário gerado e ignorado (o .coverage, por exemplo) não conta.
-            if caminho.suffix.lower() not in BINARIOS_PERMITIDOS and (versionaveis is None or rel in versionaveis):
+            # Nenhum binário entra: o git não mostra o conteúdo dele e o gitleaks não o lê. Imagem entra só pela
+            # verificação de imagens da F7, que refaz o arquivo com os pixels (ADR-023). Só conta o que pode entrar
+            # no git: um binário gerado e ignorado (o .coverage, por exemplo) não conta.
+            if versionaveis is None or rel in versionaveis:
                 erros.append(
-                    f"{rel}: binário de um tipo que não é permitido. O gitleaks não lê binário, e um segredo passaria "
-                    f"escondido (SEC-01). Permitidos: {', '.join(sorted(BINARIOS_PERMITIDOS))}"
+                    f"{rel}: binário. O gitleaks não lê binário, e um segredo passaria escondido (SEC-01). "
+                    "Imagem entra só pela verificação de imagens da F7 (ADR-023)"
                 )
             continue
         texto = conteudo.decode("utf-8", errors="replace")
@@ -244,7 +242,32 @@ def forcados_no_git(raiz: Path) -> list[str]:
 
 
 def _nomes(saida_z: str) -> set[str]:
-    return {nome.strip() for nome in saida_z.split("\0") if nome.strip()}
+    # O nome exato, sem strip: " segredo.txt" é outro arquivo, e perguntar pelo nome errado esconde o certo.
+    return {nome for nome in saida_z.split("\0") if nome}
+
+
+def escondidos_do_diff(raiz: Path) -> list[str]:
+    """SEC-01: arquivo que o git mostraria como binário por causa de um atributo (binary, -diff ou diff=<tradutor>).
+
+    O gitleaks lê os commits pelo diff do git: o que o git não mostra, ele não vê. Conferido pelo efeito: o próprio
+    git diz o atributo ``diff`` de cada arquivo, venha a marca de qualquer .gitattributes ou de outro lugar.
+    """
+    if not (raiz / ".git").exists():
+        return []
+    caminhos = _nomes(git(raiz, "ls-files", "-z", "--cached", "--others", "--exclude-standard"))
+    # O CI lê o histórico inteiro com o .gitattributes de agora: conta também quem só existe no histórico.
+    caminhos |= _nomes(git(raiz, "log", "--all", "-z", "--format=", "--name-only"))
+    entrada = "".join(f"{caminho}\0" for caminho in sorted(caminhos))
+    # Conta só o que viaja com o repositório: o atributo do sistema é da máquina (o Git for Windows marca *.pdf com
+    # diff=astextplain) e não vale no CI, que é quem lê o histórico público. Com -z, cada arquivo sai em três campos:
+    # caminho, atributo e valor.
+    campos = git(raiz, "check-attr", "-z", "--stdin", "diff", entrada=entrada, ambiente={"GIT_ATTR_NOSYSTEM": "1"}).split("\0")
+    return [
+        f"{caminho}: o git não mostra o diff dele (diff: {valor}), então o gitleaks não o lê e um segredo passaria "
+        "escondido (SEC-01). Tire a marca do .gitattributes"
+        for caminho, valor in zip(campos[0::3], campos[2::3], strict=False)
+        if valor not in ("unspecified", "set")
+    ]
 
 
 def gitignore_desde_a_base(raiz: Path, base: Base) -> list[str]:
@@ -312,7 +335,14 @@ def verificar(raiz: Path, base: Base | None = None) -> list[str]:
         erros += [f"{id_}: a linha saiu de {MATRIZ}. Controle não se apaga sem o OK do usuário." for id_ in sorted(sumiram)]
         if (raiz / ".git").exists():
             erros += gitignore_desde_a_base(raiz, base) + excecao_no_historico(raiz, base)
-    return erros + actions_sem_sha(raiz) + jobs_sem_egress_bloqueado(raiz) + textos_proibidos(raiz) + forcados_no_git(raiz)
+    return (
+        erros
+        + actions_sem_sha(raiz)
+        + jobs_sem_egress_bloqueado(raiz)
+        + textos_proibidos(raiz)
+        + forcados_no_git(raiz)
+        + escondidos_do_diff(raiz)
+    )
 
 
 def ler_base(raiz: Path, ref: str) -> Base:
