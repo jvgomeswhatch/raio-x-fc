@@ -19,7 +19,7 @@ Exige a revisão de segurança sempre que um arquivo crítico mudou, conferindo 
 ## Onde se integra
 - Quem chama: o Claude Code, pelo `.claude/settings.json`. Os hooks novos só valem numa sessão nova.
 - O que lê: `criticos.json` e os arquivos do projeto no disco; grava só em `.git/raio-x-fotos/`. Nenhum serviço de fora.
-- Crítico é só o que encosta no mundo de fora ou na AWS, mais `settings*.json`, `.gitignore`, `.git/config`, `.git/hooks/` e `tools/githooks/` (ADR-020).
+- Crítico é só o que encosta no mundo de fora ou na AWS, mais `settings*.json`, `.gitignore`, `.gitattributes`, `.git/config`, `.git/hooks/` e `tools/githooks/` (ADR-020).
 - Vizinho: [proteger-trabalho](proteger-trabalho.md). Visão geral: [arquitetura](arquitetura.md).
 
 ## Segurança

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -46,12 +48,15 @@ def test_passos_locais(projeto: Path) -> None:
         "trava da segurança",
         "trava da carga",
         "gitleaks (a pasta)",
+        "gitleaks no texto de todo arquivo (o histórico)",
     ]
+    assert check.passos(projeto, staged=False)[-1].comando[-2:] == ("tools.gitleaks_diff", "--tudo")
 
 
 def test_passos_do_pre_commit(projeto: Path) -> None:
     lista = check.passos(projeto, staged=True)
-    assert lista[-1].comando == (
+    assert lista[-1].comando[-2:] == ("tools.gitleaks_diff", "--staged")
+    assert lista[-2].comando == (
         "/bin/gitleaks",
         "git",
         "--pre-commit",
@@ -103,6 +108,7 @@ def test_no_pr_testa_so_o_modulo_mudado(projeto: Path, monkeypatch: pytest.Monke
     assert comandos["trava da documentação"][-2:] == ("--base", "origin/main")
     assert comandos["trava da segurança"][-2:] == ("--base", "origin/main")
     assert comandos["gitleaks (os commits do PR)"][1:3] == ("git", "--log-opts=origin/main..HEAD")
+    assert comandos["gitleaks no texto de todo arquivo (os commits do PR)"][-2:] == ("--desde", "origin/main")
 
 
 def test_so_um_grupo(projeto: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
@@ -119,6 +125,30 @@ def test_cada_grupo_tem_passo(projeto: Path, grupo: check.Grupo) -> None:
     assert check.passos(projeto, staged=False, so=grupo)
 
 
+def test_console_sem_utf8_nao_quebra_o_check(tmp_path: Path) -> None:
+    # Saída num pipe com cp1252, como no Windows: o "✖" do aviso de programa faltando não pode virar UnicodeEncodeError.
+    ambiente = {"PYTHONIOENCODING": "cp1252", "PATH": str(tmp_path), "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}
+    resultado = subprocess.run(
+        [sys.executable, "-m", "tools.check", "--so", "segredos"],
+        cwd=Path(__file__).resolve().parents[2],
+        env=ambiente,
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    erro = resultado.stderr.decode("utf-8")
+    assert resultado.returncode == 1
+    assert "✖ 'gitleaks' não está instalado" in erro
+    assert "UnicodeEncodeError" not in erro
+
+
+def test_mensagem_acentuada_de_um_passo_e_lida(monkeypatch: pytest.MonkeyPatch) -> None:
+    # No Windows o filho escreveria em cp1252 e a leitura em UTF-8 quebraria; a mensagem da trava sumiria.
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    resultado = check.rodar_comando([sys.executable, "-c", "print('código sem documentação')"])
+    assert resultado.stdout.strip() == "código sem documentação"
+
+
 def test_staged_e_base_juntos_e_erro(projeto: Path) -> None:
     with pytest.raises(SystemExit):
         check.main(["--staged", "--base", "origin/main"], raiz=projeto)
@@ -133,14 +163,14 @@ def test_programa_que_falta(projeto: Path, monkeypatch: pytest.MonkeyPatch, caps
 def test_tudo_verde(projeto: Path, capsys: pytest.CaptureFixture[str]) -> None:
     rodar, chamadas = falso(saida="    a.mjs   | 100.00 |")
     assert check.main([], raiz=projeto, rodar=rodar) == 0
-    assert len(chamadas) == 9
-    assert "tudo verde (9 passos)" in capsys.readouterr().out
+    assert len(chamadas) == 10
+    assert "tudo verde (10 passos)" in capsys.readouterr().out
 
 
 def test_um_passo_falha_e_os_outros_rodam(projeto: Path, capsys: pytest.CaptureFixture[str]) -> None:
     rodar, chamadas = falso({"tools.travas.docs": 1}, saida="a.mjs | 100.00 |")
     assert check.main([], raiz=projeto, rodar=rodar) == 1
-    assert len(chamadas) == 9
+    assert len(chamadas) == 10
     assert "falhou: trava da documentação" in capsys.readouterr().err
 
 

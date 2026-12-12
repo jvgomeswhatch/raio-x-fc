@@ -53,6 +53,10 @@ Com `tools/`, `.claude/hooks/` e os documentos de segurança na lista de crític
 
 Consequência: uma trava ou um hook enfraquecido não pede mais o agente `seguranca`; quem segura é o teste da proteção (que a sabotagem prova) e o revisor. O que desliga os hooks de vez (`settings*.json`, config e hooks do git) continua crítico.
 
+## Limite aceito: a foto dos arquivos críticos (11/12/2026)
+
+A foto (`.git/raio-x-fotos/`) fica dentro da pasta de trabalho, e a própria sessão do Claude pode editá-la. Ela pega descuido (mudar um arquivo crítico e esquecer a revisão), não ataque. Quem garante de verdade é o CI, que não depende da sessão, e o merge, que é só do usuário. Também passou a ser crítico o `.gitattributes`, porque um atributo `diff` esconderia texto do gitleaks (SEC-01).
+
 ## Estrutura (10/12/2026)
 
 O projeto é um monolito modular com uma pasta por parte (`mcp/`, `interface/`, `observabilidade/`, `extrator/`, `diagnostico/`, `infra/`, `tools/`), cada uma com `README.md`, a arquitetura e os seus ADRs em `docs/`. Na raiz fica só o que uma ferramenta exige lá. Este ADR fica em `tools/docs/adr/` porque decide o workflow, que vive em `tools/` e `.claude/`.

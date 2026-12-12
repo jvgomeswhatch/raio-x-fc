@@ -6,6 +6,7 @@ Roda todos os passos mesmo quando um falha, para mostrar todos os problemas de u
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import re
 import shutil
@@ -132,14 +133,25 @@ def _travas(staged: bool, base: str | None) -> list[Passo]:
 def _segredos(staged: bool, base: str | None) -> list[Passo]:
     gitleaks = exigir("gitleaks")
     saida = ("--redact", "--no-banner")
+    # O gitleaks git e o dir pulam .svg, .pdf, lockfiles… pelo nome; o gitleaks_diff lê o texto de todo arquivo.
+    no_diff = (sys.executable, "-m", "tools.gitleaks_diff")
     if staged:
         comando = (gitleaks, "git", "--pre-commit", "--staged", "--config", GITLEAKS, *saida)
-        return [Passo("gitleaks (o que vai no commit)", comando)]
+        return [
+            Passo("gitleaks (o que vai no commit)", comando),
+            Passo("gitleaks no texto de todo arquivo (o que vai no commit)", (*no_diff, "--staged")),
+        ]
     if base:
         # Os commits do PR, um por um: um segredo posto e tirado no meio do PR também aparece.
         comando = (gitleaks, "git", f"--log-opts={base}..HEAD", "--config", GITLEAKS, *saida)
-        return [Passo("gitleaks (os commits do PR)", comando)]
-    return [Passo("gitleaks (a pasta)", (gitleaks, "dir", ".", "--config", GITLEAKS_PASTA, *saida))]
+        return [
+            Passo("gitleaks (os commits do PR)", comando),
+            Passo("gitleaks no texto de todo arquivo (os commits do PR)", (*no_diff, "--desde", base)),
+        ]
+    return [
+        Passo("gitleaks (a pasta)", (gitleaks, "dir", ".", "--config", GITLEAKS_PASTA, *saida)),
+        Passo("gitleaks no texto de todo arquivo (o histórico)", (*no_diff, "--tudo")),
+    ]
 
 
 def passos(raiz: Path, staged: bool, base: str | None = None, so: Grupo | None = None) -> list[Passo]:
@@ -163,8 +175,17 @@ Rodar = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
 
 
 def rodar_comando(comando: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    # Os passos em Python escrevem em UTF-8 também no Windows: a mensagem acentuada de uma trava não quebra a leitura.
+    ambiente = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     return subprocess.run(
-        list(comando), cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", check=False, timeout=TIMEOUT_PASSO_S
+        list(comando),
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+        timeout=TIMEOUT_PASSO_S,
+        env=ambiente,
     )
 
 
@@ -185,6 +206,10 @@ def executar(lista: list[Passo], rodar: Rodar = rodar_comando) -> list[str]:
 
 
 def main(argv: list[str] | None = None, raiz: Path = RAIZ, rodar: Rodar = rodar_comando) -> int:
+    # O console do Windows (cp1252) não tem ▶ nem ✔: sem isto, o check quebra com a saída num arquivo ou num pipe.
+    for fluxo in (sys.stdout, sys.stderr):
+        if isinstance(fluxo, io.TextIOWrapper):
+            fluxo.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staged", action="store_true", help="confere só o que vai no próximo commit (pre-commit)")
     parser.add_argument("--base", help="o PR: compara com esta referência (ex.: origin/main)")

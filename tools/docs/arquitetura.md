@@ -6,6 +6,7 @@
 | Peça | O que faz |
 |---|---|
 | [check](check.md) | Roda tudo (ruff, testes, hooks, travas, gitleaks) num comando |
+| [gitleaks_diff](gitleaks-diff.md) | Manda o texto de todo arquivo ao gitleaks, sem olhar o nome nem a extensão |
 | [travas](travas.md) | As três travas: documentação, segurança e carga |
 | [baixar](baixar.md) | Instala no CI o gitleaks e o actionlint, com o hash conferido antes de gravar |
 

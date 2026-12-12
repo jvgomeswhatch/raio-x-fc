@@ -8,7 +8,7 @@
   <line class="seta" x1="280" y1="110" x2="280" y2="130"/>
   <g id="passo-3"><rect class="caixa" x="20" y="130" width="520" height="40" rx="6"/><text class="txt" x="34" y="155">3. Cada trava le o que lhe cabe (YAML com PyYAML)</text></g>
   <line class="seta" x1="280" y1="170" x2="280" y2="190"/>
-  <g id="passo-4"><rect class="caixa" x="20" y="190" width="520" height="40" rx="6"/><text class="txt" x="34" y="215">4. seguranca: textos, git, Actions (CI-02), egress (CI-04)</text></g>
+  <g id="passo-4"><rect class="caixa" x="20" y="190" width="520" height="40" rx="6"/><text class="txt" x="34" y="215">4. seguranca: textos, git, diff escondido, Actions, egress</text></g>
   <line class="seta" x1="280" y1="230" x2="280" y2="250"/>
   <g id="passo-5"><rect class="caixa" x="20" y="250" width="520" height="40" rx="6"/><text class="txt" x="34" y="275">5. Imprime os problemas e sai com 0 ou 1</text></g>
 </svg>

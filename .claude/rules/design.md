@@ -21,7 +21,7 @@ Um produto de dados, para ler e comparar números, não uma landing page. Precis
 - **Semáforo com texto** (`ok`, `atenção`, `risco`), nunca só cor.
 - **Dado ausente aparece como ausente** (`não publicado`, `publicado com atraso`, `não calculável`), nunca como zero ou traço.
 - **Linguagem neutra:** "caminhos usados no mercado", nunca "o clube deve". Nada de opinião sobre dirigentes.
-- **Sem escudos, logotipos ou fotos** de clubes, atletas ou dirigentes (marca registrada, direito de imagem, LGPD). Clube identificado pelo nome.
+- **Escudos e fotos dos clubes e dos times podem ser usados** (decisão do usuário, ADR-023), sempre com `alt`. Toda imagem entra pela verificação de imagens da F7, que refaz o arquivo só com os pixels: nada escondido em metadado nem depois do fim.
 - Projeção de juros aparece como cenário, com os limites da seção 10.3 visíveis.
 - Pedido de correção: link de e-mail, sem formulário.
 - O simulador usa `interface/js/formulas.js`; nada de fórmula dentro de componente.

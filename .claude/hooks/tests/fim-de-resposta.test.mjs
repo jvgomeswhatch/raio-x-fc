@@ -35,6 +35,7 @@ describe('classificador de arquivos', () => {
     ['.github/workflows/qualidade.yml', 'Segredos'],
     ['.claude/settings.json', 'proteção do próprio projeto'],
     ['.gitignore', 'proteção do próprio projeto'],
+    ['.gitattributes', 'proteção do próprio projeto'],
     ['tools/githooks/pre-commit', 'proteção do próprio projeto'],
     ['mcp/clienteBedrock.py', 'Servidor MCP público'],
   ];
