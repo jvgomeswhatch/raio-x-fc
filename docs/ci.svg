@@ -1,20 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 430" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 490" role="img">
   <title>A esteira do PR e da main</title>
   <style>.fundo{fill:#fff}.caixa{fill:#eef3fb;stroke:#2b4a7a;stroke-width:1.5}.fora{fill:#fdf1e0;stroke:#a35a00;stroke-width:1.5}.txt{fill:#111;font:14px sans-serif}.seta{stroke:#2b4a7a;stroke-width:2}@media (prefers-color-scheme: dark){.fundo{fill:#14181f}.caixa{fill:#232b3a;stroke:#8fb0e6}.fora{fill:#3a2d1a;stroke:#e6b06b}.txt{fill:#eee}.seta{stroke:#8fb0e6}}</style>
-  <rect class="fundo" width="560" height="430"/>
+  <rect class="fundo" width="560" height="490"/>
   <g id="passo-1"><rect class="caixa" x="20" y="10" width="520" height="40" rx="6"/><text class="txt" x="34" y="35">1. PR aberto: pr.yml com permissions vazias</text></g>
   <line class="seta" x1="280" y1="50" x2="280" y2="70"/>
-  <g id="passo-2"><rect class="caixa" x="20" y="70" width="520" height="40" rx="6"/><text class="txt" x="34" y="95">2. 6 jobs: lint, testes, travas, segredos, codeql, dependencias</text></g>
+  <g id="passo-2"><rect class="caixa" x="20" y="70" width="520" height="40" rx="6"/><text class="txt" x="34" y="95">2. 5 jobs: lint, testes, travas, segredos, dependencias</text></g>
   <line class="seta" x1="280" y1="110" x2="280" y2="130"/>
   <g id="passo-3"><rect class="caixa" x="20" y="130" width="340" height="40" rx="6"/><text class="txt" x="34" y="155">3. harden-runner (block), preparar, baixar</text></g>
   <rect class="fora" x="390" y="130" width="150" height="40" rx="6"/><text class="txt" x="404" y="155">GitHub, PyPI, npm</text>
   <line class="seta" x1="360" y1="150" x2="390" y2="150"/>
   <line class="seta" x1="280" y1="170" x2="280" y2="190"/>
-  <g id="passo-4"><rect class="caixa" x="20" y="190" width="520" height="40" rx="6"/><text class="txt" x="34" y="215">4. Checks verdes: o dono faz o merge</text></g>
+  <g id="passo-4"><rect class="caixa" x="20" y="190" width="520" height="40" rx="6"/><text class="txt" x="34" y="215">4. 6 checks verdes (5 + codeql): o dono faz o merge</text></g>
   <line class="seta" x1="280" y1="230" x2="280" y2="250"/>
-  <g id="passo-5"><rect class="caixa" x="20" y="250" width="520" height="40" rx="6"/><text class="txt" x="34" y="275">5. main.yml: check completo, historico, codeql, deps</text></g>
+  <g id="passo-5"><rect class="caixa" x="20" y="250" width="520" height="40" rx="6"/><text class="txt" x="34" y="275">5. main.yml: check completo, historico, deps</text></g>
   <line class="seta" x1="280" y1="290" x2="280" y2="310"/>
-  <g id="passo-6"><rect class="caixa" x="20" y="310" width="520" height="40" rx="6"/><text class="txt" x="34" y="335">6. scorecard.yml: OpenSSF Scorecard em SARIF</text></g>
+  <g id="passo-6"><rect class="caixa" x="20" y="310" width="520" height="40" rx="6"/><text class="txt" x="34" y="335">6. codeql.yml: PR, main e segunda, no mesmo workflow</text></g>
   <line class="seta" x1="280" y1="350" x2="280" y2="370"/>
-  <g id="passo-7"><rect class="caixa" x="20" y="370" width="520" height="40" rx="6"/><text class="txt" x="34" y="395">7. Dependabot: PR semanal com 7 dias de espera</text></g>
+  <g id="passo-7"><rect class="caixa" x="20" y="370" width="520" height="40" rx="6"/><text class="txt" x="34" y="395">7. scorecard.yml: OpenSSF Scorecard em SARIF</text></g>
+  <line class="seta" x1="280" y1="410" x2="280" y2="430"/>
+  <g id="passo-8"><rect class="caixa" x="20" y="430" width="520" height="40" rx="6"/><text class="txt" x="34" y="455">8. Dependabot: PR semanal com 7 dias de espera</text></g>
 </svg>

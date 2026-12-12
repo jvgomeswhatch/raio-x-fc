@@ -10,7 +10,7 @@ Este documento mostra o que existe de verdade hoje (fase F0) e o que ainda vai n
 | Hooks do Claude Code (`.claude/hooks/`) | Recusam comando perigoso, guardam o trabalho sem commit antes de cada agente e exigem revisão de segurança quando algo crítico muda | [arquitetura dos hooks](../.claude/hooks/docs/arquitetura.md) |
 | Travas e `tools.check` (`tools/`) | Barram documentação faltando, segredo, arquivo escondido do gitleaks e ferramenta MCP sem carga; rodam ruff, pyright, testes (coverage ≥ 90%) e gitleaks | [arquitetura de tools](../tools/docs/arquitetura.md), [check](../tools/docs/check.md), [travas](../tools/docs/travas.md), [gitleaks_diff](../tools/docs/gitleaks-diff.md) |
 | Pre-commit (`tools/githooks/`) | Roda o `tools.check --staged` antes de cada commit | [check](../tools/docs/check.md) |
-| Esteira no GitHub (`.github/`) | `pr.yml` com 6 jobs (lint, testes, travas, segredos, codeql, dependencias), `main.yml` completo, Scorecard e Dependabot | [ci.md](ci.md), [ADR-022](../tools/docs/adr/022-esteira-pr-e-main.md) |
+| Esteira no GitHub (`.github/`) | `pr.yml` com 5 jobs (lint, testes, travas, segredos, dependencias), `codeql.yml` (PR, `main` e segunda), `main.yml` completo, Scorecard e Dependabot | [ci.md](ci.md), [ADR-022](../tools/docs/adr/022-esteira-pr-e-main.md) |
 | Proteção da `main` (ruleset do GitHub) | PR obrigatório, os 6 checks verdes, CodeQL bloqueando e sem force push; o merge é só do dono | [ci.md](ci.md) |
 
 ## O que ainda não tem código
@@ -30,5 +30,5 @@ Cada módulo ganha `README.md` e `docs/arquitetura.md` com `.svg` quando a pasta
 
 1. Quem escreve código (a pessoa ou o Claude Code) passa pelos hooks do Claude Code, que protegem o trabalho sem commit.
 2. Em cada commit, o pre-commit roda o `tools.check`: testes, travas e gitleaks.
-3. No PR, a esteira repete o check em 6 jobs paralelos; a proteção da `main` só deixa o merge com tudo verde.
+3. No PR, a esteira repete o check em 5 jobs paralelos, mais o CodeQL em workflow próprio; a proteção da `main` só deixa o merge com tudo verde.
 4. Depois do merge, a `main` roda o check completo e o gitleaks no histórico inteiro.

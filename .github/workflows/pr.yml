@@ -1,6 +1,6 @@
-# O portão do merge: roda em todo PR, cada job em paralelo e só no que o PR mudou. Os seis jobs são os checks
-# obrigatórios do ruleset da main. O que é caro e não depende do PR (histórico inteiro, varredura completa) roda
-# em main.yml. Nunca chama a AWS. Cada job só fala com os endereços da lista (harden-runner, egress bloqueado).
+# O portão do merge: roda em todo PR, cada job em paralelo e só no que o PR mudou. Estes cinco jobs e o codeql
+# (em codeql.yml, para o GitHub comparar a análise do PR com a da main) são os checks obrigatórios do ruleset.
+# O que é caro e não depende do PR (histórico inteiro, varredura completa) roda em main.yml. Nunca chama a AWS. Cada job só fala com os endereços da lista (harden-runner, egress bloqueado).
 name: pr
 
 on:
@@ -130,40 +130,6 @@ jobs:
 
       - name: gitleaks nos commits do PR
         run: PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m tools.check --so segredos --base "origin/${GITHUB_BASE_REF}"
-
-  codeql:
-    name: codeql
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      security-events: write # grava os achados na aba Security; o ruleset da main barra o merge com achado
-    steps:
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: block
-          allowed-endpoints: >
-            github.com:443 api.github.com:443 uploads.github.com:443 objects.githubusercontent.com:443
-            release-assets.githubusercontent.com:443 results-receiver.actions.githubusercontent.com:443
-            *.blob.core.windows.net:443
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # O CodeQL do próprio GitHub, fixado por SHA como toda Action: sem pacote de fora para instalar.
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          languages: python, javascript-typescript, actions
-          build-mode: none
-          queries: security-extended
-          # O CodeQL pula pasta que começa com ponto, e todo o JavaScript de hoje são os hooks.
-          config: |
-            paths:
-              - .
-              - .claude/hooks
-
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
 
   dependencias:
     name: dependencias

@@ -9,18 +9,18 @@ Confere no GitHub, sem nunca chamar a AWS, que o código, os testes, as dependê
 
 ## Fluxo
 1. Alguém abre ou atualiza um PR. O `.github/workflows/pr.yml` dispara com `permissions: {}` e cada job pede só o que precisa (`contents: read`). Um PR novo cancela a rodada anterior do mesmo PR.
-2. Seis jobs rodam em paralelo, cada um num servidor limpo, e os seis são os checks obrigatórios do ruleset da `main`:
+2. Cinco jobs do `pr.yml` rodam em paralelo, cada um num servidor limpo. Junto com o `codeql` (que mora em outro workflow, passo 6), são os seis checks obrigatórios do ruleset da `main`:
    - `lint`: `tools.check --so lint` (ruff e pyright), mais actionlint e zizmor no modo pedante.
    - `testes`: `tools.check --so testes --base`, só os módulos de produto que o PR mudou (tudo, se mudou `tools`, `diagnostico`, a raiz ou dependência). Instala o gitleaks, porque os testes das travas o rodam de verdade.
    - `travas`: `tools.check --so travas --base`, as três [travas](../tools/docs/travas.md) comparando com a base.
    - `segredos`: gitleaks nos commits do PR (`base..HEAD`).
-   - `codeql`: Python, JavaScript/TypeScript e Actions, com `security-extended`. O CodeQL pula pasta que começa com ponto, então lê `.claude/hooks` só porque ela está em `paths`; JS novo em outra pasta que começa com ponto precisa entrar nessa lista (em `pr.yml` e `main.yml`).
    - `dependencias`: dependency-review (licenças permitidas, severidade `low`), pip-audit e npm audit.
 3. Todo job começa pelo harden-runner em `egress-policy: block`, que só deixa o servidor falar com a lista de endereços do job (CI-04). Depois vem o `checkout` sem guardar credencial e a action composta `preparar` (`.github/actions/preparar/action.yml`): Python 3.12, `pip install --require-hashes`, Node 24 com `npm ci --ignore-scripts` e, quando preciso, gitleaks e actionlint pelo [baixar](../tools/docs/baixar.md).
-4. Com o PR aprovado e os seis checks verdes, o dono faz o merge (nunca o Claude).
-5. No push da `main`, toda segunda às 11h UTC e no disparo manual, o `.github/workflows/main.yml` roda o que é caro e não depende do PR: o check completo, o gitleaks no histórico inteiro, o CodeQL completo (que grava os achados na aba Security, a base com que cada PR é comparado) e as dependências.
-6. O `.github/workflows/scorecard.yml` roda o OpenSSF Scorecard (push e toda segunda) e grava o resultado em SARIF na aba Security.
-7. O Dependabot (`.github/dependabot.yml`) abre PR toda semana para as Actions, o pip e o npm, com 7 dias de espera (`cooldown`) para uma versão recém-publicada não entrar na hora.
+4. Com o PR aprovado e os seis checks verdes (cinco do `pr.yml` e o `codeql`), o dono faz o merge (nunca o Claude).
+5. No push da `main`, toda segunda às 11h UTC e no disparo manual, o `.github/workflows/main.yml` roda o que é caro e não depende do PR: o check completo, o gitleaks no histórico inteiro e as dependências.
+6. O `.github/workflows/codeql.yml` roda o CodeQL (job `codeql`, Python, JavaScript/TypeScript e Actions, com `security-extended`) no PR, no push da `main`, toda segunda às 11h UTC e no disparo manual. Fica num workflow só de propósito: o GitHub compara a análise do PR com a da `main` pelo arquivo e pelo job que a gerou; em workflows diferentes ele não acha a base ("configuration not found") e o ruleset, que barra o merge com achado do CodeQL, trava o PR. Os achados vão para a aba Security. O CodeQL pula pasta que começa com ponto, então lê `.claude/hooks` só porque ela está em `paths`; JS novo em outra pasta que começa com ponto precisa entrar nessa lista (em `codeql.yml`).
+7. O `.github/workflows/scorecard.yml` roda o OpenSSF Scorecard (push e toda segunda) e grava o resultado em SARIF na aba Security.
+8. O Dependabot (`.github/dependabot.yml`) abre PR toda semana para as Actions, o pip e o npm, com 7 dias de espera (`cooldown`) para uma versão recém-publicada não entrar na hora.
 
 ## Onde se integra
 - Quem chama: o GitHub, a cada PR, push na `main`, segunda-feira e disparo manual.
@@ -35,6 +35,6 @@ Confere no GitHub, sem nunca chamar a AWS, que o código, os testes, as dependê
 
 ## Se falhar
 - Um job vermelho barra o merge (ruleset). Jobs paralelos: um falhar não esconde os outros.
-- Rodar duas vezes dá o mesmo resultado, e só leem o repositório. Um PR novo cancela a rodada anterior dele; na `main`, as rodadas não gravam nada além do CodeQL e do Scorecard na aba Security.
+- Rodar duas vezes dá o mesmo resultado, e só leem o repositório. Um PR novo cancela a rodada anterior dele; na `main`, as rodadas não gravam nada além do CodeQL e do Scorecard na aba Security. No `codeql.yml`, um push novo cancela só a análise velha do PR; na `main`, cada commit é analisado até o fim.
 - Egress bloqueado demais: o job falha ao tentar um endereço fora da lista, e o log do harden-runner mostra qual. Corrigir é decisão (entra no PR, com motivo).
 - Como perceber: o X vermelho no PR; na `main`, o e-mail de falha do GitHub.
