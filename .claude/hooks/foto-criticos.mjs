@@ -87,9 +87,11 @@ export function lerEstado(arquivo) {
 
 export function gravarEstado(arquivo, estado) {
   fs.mkdirSync(path.dirname(arquivo), { recursive: true });
-  // Troca de uma vez: quem lê nunca pega o arquivo pela metade.
-  fs.writeFileSync(`${arquivo}.${process.pid}`, JSON.stringify(estado));
-  fs.renameSync(`${arquivo}.${process.pid}`, arquivo);
+  // Troca de uma vez: quem lê nunca pega o arquivo pela metade. O temporário tem nome imprevisível e é criado só se
+  // não existir ('wx'), só para o dono (0o600): nada plantado antes no lugar dele é seguido nem sobrescrito.
+  const temporario = `${arquivo}.${crypto.randomUUID()}`;
+  fs.writeFileSync(temporario, JSON.stringify(estado), { flag: 'wx', mode: 0o600 });
+  fs.renameSync(temporario, arquivo);
 }
 
 /** A chamada começa uma revisão de segurança? */

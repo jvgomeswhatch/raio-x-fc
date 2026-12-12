@@ -25,6 +25,7 @@ Exige a revisão de segurança sempre que um arquivo crítico mudou, conferindo 
 ## Segurança
 - Cumpre REV-01 de `docs/seguranca.md`.
 - Falha fechada: arquivo ilegível aparece como mudança; estado apagado, corrompido ou fora do formato, e qualquer erro do hook, pedem a revisão.
+- A gravação da base (`gravarEstado`, no `foto-criticos.mjs`) usa um arquivo temporário de nome imprevisível (`crypto.randomUUID`), criado com a flag `wx` (recusa se já existir, então ninguém o planta antes) e `mode 0o600` (só o dono lê e escreve), e depois renomeado para o nome final. Fecha o alerta `js/insecure-temporary-file` do CodeQL e impede que outro processo troque o conteúdo no meio.
 - Limite aceito (ADR-020): a revisão é reconhecida pelo nome do agente ou da skill.
 
 ## Se falhar

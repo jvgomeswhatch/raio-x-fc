@@ -97,6 +97,18 @@ describe('estado da sessão', () => {
     gravarEstado(arquivo, { base: { a: '1' }, revisoes: {} });
     assert.deepEqual(lerEstado(arquivo), { base: { a: '1' }, revisoes: {} });
   });
+  test('o temporário não tem nome previsível: o que foi plantado no nome antigo fica intacto', () => {
+    const { raiz } = projeto();
+    const arquivo = arquivoDoEstado(raiz, SESSAO);
+    fs.mkdirSync(path.dirname(arquivo), { recursive: true });
+    const plantado = `${arquivo}.${process.pid}`;
+    fs.writeFileSync(plantado, 'plantado');
+    gravarEstado(arquivo, { base: null, revisoes: {} });
+    assert.equal(fs.readFileSync(plantado, 'utf8'), 'plantado');
+    assert.deepEqual(lerEstado(arquivo), { base: null, revisoes: {} });
+    // Só o estado e o plantado: nenhum temporário sobra.
+    assert.deepEqual(fs.readdirSync(path.dirname(arquivo)).sort(), [path.basename(arquivo), path.basename(plantado)].sort());
+  });
 });
 
 describe('ehRevisao', () => {

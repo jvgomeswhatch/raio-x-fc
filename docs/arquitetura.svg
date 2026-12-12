@@ -7,7 +7,7 @@
   <line class="seta" x1="320" y1="74" x2="320" y2="92"/>
   <rect class="caixa" x="20" y="92" width="600" height="40" rx="6"/><text class="txt" x="34" y="117">Pre-commit (tools/githooks) roda o tools.check e as travas</text>
   <line class="seta" x1="320" y1="132" x2="320" y2="150"/>
-  <rect class="caixa" x="20" y="150" width="600" height="40" rx="6"/><text class="txt" x="34" y="175">Esteira no GitHub: pr.yml (6 jobs), main.yml, Scorecard, Dependabot</text>
+  <rect class="caixa" x="20" y="150" width="600" height="40" rx="6"/><text class="txt" x="34" y="175">Esteira no GitHub: pr.yml (5 jobs), codeql.yml, main.yml, Scorecard, Dependabot</text>
   <line class="seta" x1="320" y1="190" x2="320" y2="208"/>
   <rect class="caixa" x="20" y="208" width="600" height="40" rx="6"/><text class="txt" x="34" y="233">Protecao da main: PR, 6 checks, CodeQL, sem force push</text>
   <text class="txt" x="20" y="274">Ainda sem codigo (fase em que nasce)</text>

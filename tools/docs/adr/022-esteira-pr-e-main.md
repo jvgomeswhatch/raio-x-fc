@@ -16,7 +16,7 @@ O repositório é público e o CI é a última barreira antes do merge. A primei
 
 A opção 3:
 
-- **PR e main.** `pr.yml` tem 6 jobs paralelos, que são os checks obrigatórios do ruleset da `main`: `lint`, `testes`, `travas`, `segredos`, `codeql`, `dependencias`. Testes e travas usam `--base` e rodam só os módulos de produto que o PR mudou. `main.yml` (push, segunda às 11h UTC, disparo manual) roda o check completo, o gitleaks no histórico inteiro, o CodeQL completo e as dependências. `scorecard.yml` roda o OpenSSF Scorecard. Motivo: gastar minutos de CI só onde o PR muda o resultado.
+- **PR e main.** `pr.yml` tem 5 jobs paralelos (`lint`, `testes`, `travas`, `segredos`, `dependencias`) e, com o `codeql` do `codeql.yml`, são os 6 checks obrigatórios do ruleset da `main`. Testes e travas usam `--base` e rodam só os módulos de produto que o PR mudou. `main.yml` (push, segunda às 11h UTC, disparo manual) roda o check completo, o gitleaks no histórico inteiro e as dependências. `scorecard.yml` roda o OpenSSF Scorecard. Motivo: gastar minutos de CI só onde o PR muda o resultado.
 - **Harden-runner (v2.24.0), `egress-policy: block`.** Todo job começa por ele, com a lista dos endereços que usa. Um job comprometido não manda dado para fora nem baixa código de um endereço qualquer (CI-04, conferido pela trava).
 - **Hashes em tudo (CI-03).** `tools/requirements-dev.txt` com `--hash=sha256` para Linux x86_64 e Windows amd64 (Python 3.12), instalado com `--require-hashes`; `npm ci --ignore-scripts` do `tools/package-lock.json` (pyright 1.1.414).
 - **`tools/ci/baixar.py` ([peça](../baixar.md)).** O único jeito de o CI baixar gitleaks e actionlint: lista fechada, https, limite de tamanho e tempo, sha256 conferido antes de gravar. A trava reprova download em qualquer `run` (CI-02).
@@ -30,6 +30,7 @@ A opção 3:
 - O PR fica mais rápido e barato: só o que mudou. O que não depende do PR espera a `main` e a segunda-feira.
 - Subir versão de gitleaks ou actionlint é decisão: muda a URL e o hash em `baixar.py`, num PR que o dono vê.
 - Trocar uma Action ou imagem exige o SHA ou o digest; a trava reprova o resto.
+- **O CodeQL vive num workflow só, o `codeql.yml`** (PR, push na `main`, toda segunda e à mão), e saiu do `pr.yml` e do `main.yml`. O GitHub compara a análise do PR com a da `main` pelo arquivo e pelo job que a gerou (`analysis_key`); com o CodeQL em workflows diferentes ele não achava a base ("configuration not found"), e o ruleset, que barra o merge com achado do CodeQL, travou o PR #2. O check continua se chamando `codeql`. **Passo de transição:** depois do merge, apagar no GitHub as análises antigas `main.yml:codeql`, que não servem mais de base. O CodeQL que "pula pasta com ponto" vale agora só para o `codeql.yml`.
 - Mais uma dependência de desenvolvimento (PyYAML) para a trava ler YAML de verdade.
 - **O `gitleaks git` e o `gitleaks dir` pulam arquivo pelo nome** (`.svg`, `.pdf`, `.png`, lockfiles: a lista padrão dele, sem como desligar). Por isso cada modo de segredos tem um passo a mais, o [gitleaks_diff](../gitleaks-diff.md), que manda o diff inteiro, em bytes e sem filtro, ao `gitleaks stdin`, que não sabe o nome do arquivo e lê o texto de todos. A trava de segurança também reprova arquivo que o git esconde do diff por atributo, e todo binário versionável (SEC-01).
 

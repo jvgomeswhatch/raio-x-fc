@@ -1,0 +1,54 @@
+# O CodeQL num workflow só, no PR, no push da main e toda segunda-feira. O GitHub compara a análise do PR com a da
+# main pelo arquivo e pelo job que a gerou: em workflows diferentes ele não acha a base, e o ruleset da main
+# (CodeQL barra o merge) trava todo PR. Nunca chama a AWS. Egress bloqueado (harden-runner).
+name: codeql
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+# No PR, um push novo cancela a análise velha; na main, cada commit é analisado até o fim.
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  codeql:
+    name: codeql
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # grava os achados na aba Security; o ruleset da main barra o merge com achado
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443 api.github.com:443 uploads.github.com:443 objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443 results-receiver.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # O CodeQL do próprio GitHub, fixado por SHA como toda Action: sem pacote de fora para instalar.
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: python, javascript-typescript, actions
+          build-mode: none
+          queries: security-extended
+          # O CodeQL pula pasta que começa com ponto, e todo o JavaScript de hoje são os hooks.
+          config: |
+            paths:
+              - .
+              - .claude/hooks
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6

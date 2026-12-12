@@ -1,6 +1,6 @@
 # Depois do merge na main e toda segunda-feira: o que é caro ou não depende do PR. O check completo (todos os
-# módulos), o gitleaks no histórico inteiro, o CodeQL no código todo e as dependências (vulnerabilidade nova aparece
-# sem o código mudar). O deploy entra aqui na F2. Nunca chama a AWS. Egress bloqueado (harden-runner).
+# módulos), o gitleaks no histórico inteiro e as dependências (vulnerabilidade nova aparece sem o código mudar).
+# O CodeQL fica em codeql.yml. O deploy entra aqui na F2. Nunca chama a AWS. Egress bloqueado (harden-runner).
 name: main
 
 on:
@@ -50,39 +50,6 @@ jobs:
 
       - name: Segredo em todo o histórico
         run: .venv/bin/gitleaks git . --config tools/gitleaks.toml --redact --no-banner  # sem exceção nenhuma
-
-  codeql:
-    name: codeql completo
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      security-events: write # grava os achados na aba Security: a base com que cada PR é comparado
-    steps:
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: block
-          allowed-endpoints: >
-            github.com:443 api.github.com:443 uploads.github.com:443 objects.githubusercontent.com:443
-            release-assets.githubusercontent.com:443 results-receiver.actions.githubusercontent.com:443
-            *.blob.core.windows.net:443
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          languages: python, javascript-typescript, actions
-          build-mode: none
-          queries: security-extended
-          # O CodeQL pula pasta que começa com ponto, e todo o JavaScript de hoje são os hooks.
-          config: |
-            paths:
-              - .
-              - .claude/hooks
-
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
 
   dependencias:
     name: dependencias
